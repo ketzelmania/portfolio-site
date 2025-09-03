@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"text/template"
+	"time"
 )
 
 var TEMPLATES = template.Must(template.ParseFiles("web/index.html", "web/templates/blog.html", "web/templates/blogItem.html"))
@@ -31,12 +32,21 @@ type BlogEntries struct {
 }
 
 func generateBlogPageData(path string, page *page.Page) *BlogPageData {
+	title := page.Metadata.Title
+	startTime := page.Metadata.Start.Format("2006-01-02")
+	endTime := page.Metadata.End.Format("2006-01-02")
+	body := page.Body
+
+	if page.Metadata.End == time.Date(3000, time.January, 1, 0, 0, 0, 0, time.UTC) {
+		endTime = "Present"
+	}
+
 	return &BlogPageData{
 		Path:      path,
-		Title:     page.Metadata.Title,
-		StartTime: page.Metadata.Start.Format("2006-01-02"),
-		EndTime:   page.Metadata.End.Format("2006-01-02"),
-		Body:      page.Body,
+		Title:     title,
+		StartTime: startTime,
+		EndTime:   endTime,
+		Body:      body,
 	}
 }
 
