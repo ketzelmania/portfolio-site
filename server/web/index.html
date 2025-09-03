@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <link href="/static/css/style.css" rel="stylesheet" />
+    <script src="/static/js/main.js"></script>
+  </head>
+  <body class="notransition">
+    <header>
+      <h1>gabe.petitt <button data-theme-toggle>#</button></h1>
+      <nav>
+        <a href="/">/home</a>
+        <a href="/projects">/projects</a>
+        <a href="/experience">/experience</a>
+      </nav>
+    </header>
+
+    <main>{{printf "%s" .Body}}</main>
+
+    <footer>
+      <p>
+        Gabriel Petitt •
+        <a class="dim" href="mailto:gcpetitt@proton.me">gcpetitt@proton.me</a>
+        •
+        <a class="dim" href="https://github.com/ketzelmania"
+          >github.com/ketzelmania</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>
