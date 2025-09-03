@@ -6,14 +6,18 @@ import (
 	"time"
 )
 
-// var TEMPLATE = template.Must(template.ParseFiles("web/index.html"))
-
 var PAGE_DIR = "web/pages/"
-var METADATA_REGEX = "type:\\s(?<type>[a-zA-Z]+)\\s*(?:(?:date:\\s(?<date>[0-9]{4}\\-[0-9]{2}\\-[0-9]{2}))|(?:.*))[\\n\\s]*\\-\\-[\\n\\s]*(?<body>.*)"
+var METADATA_REGEX = "title:\\s(?<title>[a-zA-Z]+)\\s*(?:(?:start:\\s(?<start>(?:[0-9]{4}\\-[0-9]{2}\\-[0-9]{2})|Present)\\s*(?:end:\\s(?<end>(?:[0-9]{4}\\-[0-9]{2}\\-[0-9]{2})|Present))|(?:.*)))[\\n\\s]*\\-\\-[\\n\\s]*(?<body>.*)"
+
+type PageMetadata struct {
+	Title string
+	Start time.Time
+	End   time.Time
+}
 
 type Page struct {
-	Date time.Time
-	Body []byte
+	Metadata PageMetadata
+	Body     []byte
 }
 
 func getFilePathFromTitle(title string) string {
@@ -27,40 +31,48 @@ func getFilePathFromTitle(title string) string {
 	return PAGE_DIR + title + ".html"
 }
 
-func getPageBody(title string) []byte {
+func getPageContent(title string) []byte {
 	filename := getFilePathFromTitle(title)
 	body, _ := os.ReadFile(filename)
 
 	return body
 }
 
-func separatePageData(body []byte) ([]byte, []byte, []byte) {
+func separatePageData(body []byte) ([]byte, []byte, []byte, []byte) {
 	regex := regexp.MustCompile(METADATA_REGEX)
 	match := regex.FindSubmatch(body)
 
-	pageType := match[regex.SubexpIndex("type")]
-	pageDate := match[regex.SubexpIndex("date")]
+	pageTitle := match[regex.SubexpIndex("title")]
+	pageStartDate := match[regex.SubexpIndex("start")]
+	pageEndDate := match[regex.SubexpIndex("end")]
 	pageBody := match[regex.SubexpIndex("body")]
 
-	return pageType, pageDate, pageBody
+	return pageTitle, pageStartDate, pageEndDate, pageBody
 }
 
-func newPage(pageType []byte, pageDate []byte, pageBody []byte) *Page {
-	var convertedDate time.Time
-	if len(pageDate) == 0 {
-		convertedDate, _ = time.Parse("2006-01-02", "1900-1-1")
-	} else {
-		convertedDate, _ = time.Parse("2006-01-02", string(pageDate))
+func newMetadata(pageTitle []byte, pageStartDate []byte, pageEndDate []byte) *PageMetadata {
+	convertedTitle := string(pageTitle)
+	convertedStartDate, _ := time.Parse("2006-01-02", "1900-1-1")
+	if len(pageStartDate) != 0 {
+		convertedStartDate, _ = time.Parse("2006-01-02", string(pageStartDate))
+	}
+	convertedEndDate, _ := time.Parse("2006-01-02", "1900-1-1")
+	if len(pageEndDate) != 0 {
+		convertedEndDate, _ = time.Parse("2006-01-02", string(pageEndDate))
 	}
 
-	return &Page{Date: convertedDate, Body: pageBody}
+	return &PageMetadata{Title: convertedTitle, Start: convertedStartDate, End: convertedEndDate}
+}
+
+func newPage(pageTitle []byte, pageStartDate []byte, pageEndDate []byte, pageBody []byte) *Page {
+	return &Page{Metadata: *newMetadata(pageTitle, pageStartDate, pageEndDate), Body: pageBody}
 }
 
 func LoadPage(title string) *Page {
-	body := getPageBody(title)
-	pageType, pageDate, pageBody := separatePageData(body)
+	content := getPageContent(title)
+	pageTitle, pageStart, pageEnd, pageBody := separatePageData(content)
 
-	return newPage(pageType, pageDate, pageBody)
+	return newPage(pageTitle, pageStart, pageEnd, pageBody)
 }
 
 func GetAllPagesInDirectory() *[]*Page {
