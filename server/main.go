@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"sort"
+	"strings"
 	"text/template"
 	"time"
 )
@@ -18,6 +19,8 @@ var BLOG_DIRECTORIES = []string{
 	"experience",
 	"blog",
 }
+
+var cachedBlogPagesByDirectory = map[string][]byte{}
 
 type BlogPageData struct {
 	Path      string
@@ -50,9 +53,34 @@ func generateBlogPageData(path string, page *page.Page) *BlogPageData {
 	}
 }
 
+func generateBlogPageDataFromConverted(
+	path, title, startTime, endTime string, body []byte,
+) *BlogPageData {
+	return &BlogPageData{
+		Path:      path,
+		Title:     title,
+		StartTime: startTime,
+		EndTime:   endTime,
+		Body:      body,
+	}
+}
+
 func prepareBlogItem(data *BlogPageData) []byte {
+	print(data.Path)
+	print("\n")
+
+	fixedPath := strings.Replace(strings.Replace(data.Path, page.PAGE_DIR, "", 1), ".html", "", 1)
+
+	templatePageData := generateBlogPageDataFromConverted(
+		fixedPath,
+		data.Title,
+		data.StartTime,
+		data.EndTime,
+		data.Body,
+	)
+
 	buffer := new(bytes.Buffer)
-	TEMPLATES.ExecuteTemplate(buffer, "blogItem.html", data)
+	TEMPLATES.ExecuteTemplate(buffer, "blogItem.html", templatePageData)
 
 	return buffer.Bytes()
 }
@@ -84,6 +112,10 @@ func prepareBlogPage(items []*BlogPageData) []byte {
 }
 
 func prepareBlogPageForDirectory(directory string) []byte {
+	if cachedBlogPagesByDirectory[directory] != nil {
+		return cachedBlogPagesByDirectory[directory]
+	}
+
 	entries, _ := os.ReadDir(directory)
 
 	var items []*BlogPageData
@@ -96,27 +128,40 @@ func prepareBlogPageForDirectory(directory string) []byte {
 		items = append(items, data)
 	}
 
-	return prepareBlogPage(items)
+	cachedBlogPagesByDirectory[directory] = prepareBlogPage(items)
+
+	return cachedBlogPagesByDirectory[directory]
 }
 
 func handler(writer http.ResponseWriter, request *http.Request) {
 	title := request.URL.Path
 
-	if title == "/projects" {
-		out := prepareBlogPageForDirectory(page.PAGE_DIR + "projects")
-		TEMPLATES.ExecuteTemplate(writer, "index.html", BlogPageData{Body: out})
-	} else {
-		if title == "/" {
-			title = "home"
-		} else if title == "/projects" {
-			title = "projects/index.html"
-		} else if title == "/experience" {
-			title = "experience/index.html"
-		}
+	for _, directory := range BLOG_DIRECTORIES {
+		if title == "/"+directory {
+			out := prepareBlogPageForDirectory(page.PAGE_DIR + directory)
+			TEMPLATES.ExecuteTemplate(writer, "index.html", BlogPageData{Body: out})
 
-		page := page.LoadPageNoMetadata(page.PAGE_DIR + title + ".html")
-		TEMPLATES.ExecuteTemplate(writer, "index.html", page)
+			return
+		} else if len(title) >= len(directory)+1 && title[:len(directory)+1] == "/"+directory {
+			page := page.LoadPage(page.PAGE_DIR + title + ".html")
+			TEMPLATES.ExecuteTemplate(writer, "index.html", BlogPageData{Body: page.Body})
+
+			return
+		}
 	}
+
+	if title == "/" {
+		title = "home"
+	} else if title == "/experience" {
+		title = "experience/index.html"
+	}
+
+	if title[:1] == "/" {
+		title = strings.Replace(title, "/", "", 1)
+	}
+
+	page := page.LoadPageNoMetadata(page.PAGE_DIR + title + ".html")
+	TEMPLATES.ExecuteTemplate(writer, "index.html", page)
 }
 
 func main() {
