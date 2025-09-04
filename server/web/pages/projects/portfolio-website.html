@@ -1,27 +1,42 @@
---
-title: This website
-start: 2025-09-02
-end: Present
---
+-- title: This website start: 2025-09-02 end: Present --
 <h3>This website</h3>
 
 <p>
-  This website has a short and sweet backend written in Go. Its main purpose,
-  really, is just to serve a static website, but abstract out the header and
-  footer &c with templates. I was already familiar with HTML templates in Go, so
-  I opted for this approach.
+  I made this website to move my old portfolio off Google Sites. With a blank
+  slate I can reformat everything and present my projects in a more detailed,
+  professional light.
 </p>
 
 <p>
-  The frontend is done in pure HTML/CSS with a sprinkle of some impromptu JS for
-  little features like changing the color of the background. Some day I may make
-  this site a little more elaborate, rewrite it with React, or something of that
-  nature--that will be reflected with some blog posts in the future!
+  I started the site partially as a project in understanding how to host an
+  HTTPS service. I constructed a Docker compose configuration to build the site
+  and host it behind an nginx reverse proxy and a one-off certbot container for
+  generating and renewing certificates.
 </p>
 
 <p>
-  It's hosted with an nginx HTTPS reverse proxy with a pretty simple,
-  self-contained docker compose file to launch everything necessary.
+  In its early form, the site was just hosting a static directory of pages.
+  Since I was familiar with Go HTML prototypes, I opted to write a small Go
+  backend to avoid rewriting the same HTML between a large number of similar
+  files.
 </p>
+
+<p>
+  However, I didn't want to manage manually adding entries to blog homepages,
+  linking the sites, creating new html files, etc. As such, I modified the
+  backend to automatically generate blog directories, using the files within a
+  directory and a template to populate a list of entries. It stacks templates
+  written to byte slices to convert chains of content into binary data to be
+  written to higher-order templates until all fields are given content.
+</p>
+
+<p>
+  This was a great, fun exercise in becoming more comfortable with Go. It's a
+  pretty simple concoction--all it does, really, is read files, change some
+  stuff, and write the contents--but it involved a variety of complex language
+  features which I needed to become familiar with.
+</p>
+
+<p>The source for the project is contained below.</p>
 
 <p><a href="https://github.com/ketzelmania/portfolio-site">src</a></p>
