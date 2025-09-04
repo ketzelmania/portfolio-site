@@ -1,27 +1,55 @@
---
-title: A resume in LaTeX
-start: 2025-08-01
-end: Present
---
+-- title: A resume in LaTeX start: 2025-08-01 end: Present --
 <h3>A resume in LaTeX</h3>
 
 <p>
-  I had to rewrite my resume recently--it went a long while without being
-  updated, and a lot of my experience was either on an old portfolio Google site
-  or was entirely unreported.
+  I always found dissonance in modifying regularly-updated and often-used files,
+  such as a resume, using traditional software like Word, LibreOffice Writer, or
+  Google Docs. Word and Docs have a sort of automatically-generated version
+  control--document history is saved at the discretion of the software, and
+  isn't especially verbose in describing the contents. Writer, aptly debloated,
+  is devoid of any automatic version control, leaving such to the discretion of
+  the user.
 </p>
 
 <p>
-  I decided to do my rewrite in LaTeX, since, if this is gonna be the resume I'm
-  operating off of for all of my hiring, I'd like to be able to integrate
-  tooling and version control.
+  We can find a solution to this in a very obvious place. Git is great at
+  operating on text files. The files encoded by Word in .docx as Microsoft's
+  distinct XML-adjacent format could be controlled with Git, but this would
+  still rely upon an external editor to change, since working directly in a
+  .docx in an editor like Vim would be nightmarish.
 </p>
 
 <p>
-  It's not a major project--I got inspiration from a Harvard resume template
-  from an Overleaf publication--but I thought it valuable to include as a
-  demonstration of how I approach tooling and apply concepts to improve my
-  day-to-day.
+  However, there exists an alternative designed around modifying a
+  normally-formatted document with a pure text editor. LaTeX compiles its own
+  markup language and is capable of producing formatted PDFs as defined by
+  content in a .tex file. Tex files are about as close to pure text as is
+  possible without abstracting formatting behind GUI.
 </p>
+
+<p>
+  Using LaTeX, it's possible to make obvious, discrete changes with a
+  command-line Git workflow seamlessly. There is no need to export files and
+  manage discrete versions; it's just as one would manage any code-containing
+  file. This fits perfectly with a persistent document, like a resume, which
+  will hold persistent formatting but receive slow content changes.
+</p>
+
+<p>
+  I utilized the <b>Overleaf</b> site, an online LaTeX editor and template
+  repository, to source a base file for my new resume. I found a Harvard-like
+  template, copied the source, and got to filling in data. I utilized the
+  <b>pdflatex</b> CLI tool to compile the .tex file to a PDF which can be shared
+  as normal.
+</p>
+
+<p>
+  P.S. I have held a consistent gripe about editing PDFs. PDFs were designed to
+  be the final, compiled versions of text documents. The software for modifying
+  PDFs is consistently clunky, and it is because we are molding them to do
+  something for which they were not made.
+</p>
+
+<p>The source for my resume can be found below.</p>
 
 <p><a href="">src</a></p>
