@@ -2,11 +2,11 @@ package main
 
 import (
 	"bytes"
-	"fmt"
 	"log"
 	"main/page"
 	"net/http"
 	"os"
+	"sort"
 	"text/template"
 	"time"
 )
@@ -33,8 +33,8 @@ type BlogEntries struct {
 
 func generateBlogPageData(path string, page *page.Page) *BlogPageData {
 	title := page.Metadata.Title
-	startTime := page.Metadata.Start.Format("2006-01-02")
-	endTime := page.Metadata.End.Format("2006-01-02")
+	startTime := page.Metadata.Start.Format("2006-01")
+	endTime := page.Metadata.End.Format("2006-01")
 	body := page.Body
 
 	if page.Metadata.End == time.Date(3000, time.January, 1, 0, 0, 0, 0, time.UTC) {
@@ -54,25 +54,28 @@ func prepareBlogItem(data *BlogPageData) []byte {
 	buffer := new(bytes.Buffer)
 	TEMPLATES.ExecuteTemplate(buffer, "blogItem.html", data)
 
-	print("\n\nblog item entry:\n")
-	fmt.Printf("%s\n\n", buffer.Bytes())
-
 	return buffer.Bytes()
 }
 
 func prepareBlogPage(items []*BlogPageData) []byte {
+	sort.Slice(items, func(i, j int) bool {
+		a := items[i]
+		b := items[j]
+
+		aTime, _ := time.Parse("2006-01", a.StartTime)
+		bTime, _ := time.Parse("2006-01", b.StartTime)
+
+		return aTime.After(bTime)
+	})
+
+	// fmt.Printf("%s", items)
+
 	buffer := new(bytes.Buffer)
 
 	for _, data := range items {
 		item := prepareBlogItem(data)
 		buffer.Write(item)
-
-		print("\n\nworking blog page:\n")
-		fmt.Printf("%s\n\n", buffer.Bytes())
 	}
-
-	print("\n\nworking blog page:\n")
-	fmt.Printf("%s\n\n", buffer.Bytes())
 
 	pageBuffer := new(bytes.Buffer)
 	TEMPLATES.ExecuteTemplate(pageBuffer, "blog.html", BlogEntries{Body: buffer.Bytes()})
@@ -87,8 +90,6 @@ func prepareBlogPageForDirectory(directory string) []byte {
 
 	for _, entry := range entries {
 		path := directory + "/" + entry.Name()
-		print("\n\nmain path\n")
-		print(path)
 		page := page.LoadPage(path)
 		data := generateBlogPageData(path, page)
 
@@ -103,7 +104,6 @@ func handler(writer http.ResponseWriter, request *http.Request) {
 
 	if title == "/projects" {
 		out := prepareBlogPageForDirectory(page.PAGE_DIR + "projects")
-		fmt.Printf("total output: \n\n%s\n\n\n", out)
 		TEMPLATES.ExecuteTemplate(writer, "index.html", BlogPageData{Body: out})
 	} else {
 		if title == "/" {
@@ -120,7 +120,7 @@ func handler(writer http.ResponseWriter, request *http.Request) {
 }
 
 func main() {
-	print("start")
+	print("start\n")
 	http.HandleFunc("/", handler)
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))
 	log.Fatal(http.ListenAndServe(":8080", nil))

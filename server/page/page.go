@@ -2,7 +2,6 @@ package page
 
 import (
 	"bytes"
-	"fmt"
 	"os"
 	"regexp"
 	"time"
@@ -69,11 +68,7 @@ func LoadPageNoMetadata(title string) *Page {
 }
 
 func LoadPage(title string) *Page {
-	print("\n\n\nhere")
-	print(title)
-	print("\n\n\n")
 	content := getPageContent(title)
-	fmt.Printf("\n\n\n%s\n\n\n", content)
 	pageTitle, pageStart, pageEnd, pageBody := separatePageData(content)
 
 	return newPage(pageTitle, pageStart, pageEnd, pageBody)
